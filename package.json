@@ -1,0 +1,21 @@
+{
+  "name": "aplint-action",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/index.ts --platform=node --target=node24 --bundle --format=cjs --outfile=dist/index.cjs --legal-comments=linked",
+    "test": "node --test test/*.test.mjs",
+    "lint": "biome check src test",
+    "smoke": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "@actions/core": "3.0.1",
+    "@actions/tool-cache": "4.0.0",
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

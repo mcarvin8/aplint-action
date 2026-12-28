@@ -1,0 +1,52 @@
+name: aplint Salesforce Linter
+description: Check Salesforce Apex, Flow metadata and project files with the native aplint CLI.
+author: Matthew Carvin
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  version:
+    description: Stable aplint release (latest, 0.10.5 or v0.10.5).
+    default: latest
+  paths:
+    description: Files or directories to scan, one per line.
+    default: .
+  config:
+    description: Path to an aplint.toml file.
+  select:
+    description: Comma-separated rule IDs, names or categories.
+  ignore:
+    description: Comma-separated rules to skip.
+  manifest:
+    description: Salesforce package.xml paths, one per line.
+  baseline:
+    description: Baseline JSON file for reporting only new findings.
+  cache:
+    description: Reuse unchanged findings in .aplint_cache.
+    default: 'false'
+  format:
+    description: github (annotations), json or sarif.
+    default: github
+  output-file:
+    description: New report file for JSON or SARIF. Defaults to aplint.json or aplint.sarif.
+  fail-on-findings:
+    description: Fail the step when findings are reported.
+    default: 'true'
+outputs:
+  version:
+    description: Resolved aplint version without the v prefix.
+  findings:
+    description: Total number of findings.
+  errors:
+    description: Error count.
+  warnings:
+    description: Warning count.
+  info:
+    description: Informational finding count.
+  exit-code:
+    description: Lint status (0 clean, 1 findings) or nonzero execution failure.
+  report:
+    description: Absolute path to the JSON or SARIF file, if requested.
+runs:
+  using: node24
+  main: dist/index.cjs
