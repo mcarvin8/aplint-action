@@ -9,8 +9,8 @@ No Salesforce CLI, org credentials, Java or npm install step is required.
 
 ## Quick start
 
-Save this as `.github/workflows/aplint.yml`. Use a reviewed commit SHA until the first
-`v1` release is published. The Action ref and the aplint engine version are independent.
+Save this workflow as `.github/workflows/aplint.yml` to run `mcarvin8/aplint-action@v1` on pull requests.
+The `version` input pins the aplint engine separately. Omit it to use the latest stable engine.
 
 ```yaml
 name: Salesforce lint
