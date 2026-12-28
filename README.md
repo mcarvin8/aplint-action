@@ -100,19 +100,3 @@ Use a runner with Node 24 Action support, tar and access to GitHub release asset
 The downloader selects Linux (glibc or musl), macOS or Windows on x64 or ARM64.
 Verified binaries are reused from the runner tool cache when available.
 Reports are buffered in memory with a 128 MiB limit.
-
-## Development
-
-Use Node 24. Run `npm ci`, `npm run lint`, `npm test`, `npm run build` and `npm run smoke`.
-The smoke test downloads a real release. Commit the generated esbuild bundle in `dist/`
-with source changes. Pull requests run on Ubuntu, Windows and macOS.
-
-The [published Action smoke test](https://github.com/mcarvin8/aplint-action/actions/workflows/smoke-test.yml)
-runs `mcarvin8/aplint-action@v1` on Ubuntu, Windows and macOS after the release workflow
-updates the major tag. It checks a clean file, one intentional finding, exit codes and
-SARIF output. Use **Run workflow** to repeat it with the latest aplint engine.
-
-Release Please manages the release PR and changelog. Merging a release PR publishes a
-GitHub release and advances its major tag. The workflow uses the built-in
-`GITHUB_TOKEN` with repository permission to create pull requests. Approve the test run
-if GitHub requests approval for a release PR.
