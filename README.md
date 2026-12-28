@@ -105,5 +105,6 @@ The smoke test downloads a real release. Commit the generated esbuild bundle in 
 with source changes. Pull requests run on Ubuntu, Windows and macOS.
 
 Release Please manages the release PR and changelog. Merging a release PR publishes a
-GitHub release and advances its major tag. Configure `RELEASE_PLEASE_TOKEN` to trigger
-checks on automated PRs, or enable Actions PR creation to use the default token.
+GitHub release and advances its major tag. The workflow uses the built-in
+`GITHUB_TOKEN` with repository permission to create pull requests. Approve the test run
+if GitHub requests approval for a release PR.
