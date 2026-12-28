@@ -1,0 +1,67 @@
+name: Published Action smoke test
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/smoke-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Create Apex fixtures
+        run: |
+          echo 'class Clean {}' > Clean.cls
+          echo 'class Sample { void run() { try { work(); } catch (Exception e) {} } }' > Sample.cls
+
+      - name: Check clean source
+        uses: mcarvin8/aplint-action@v1
+        id: clean
+        with:
+          paths: Clean.cls
+          select: AL401
+
+      - name: Report one empty catch block
+        uses: mcarvin8/aplint-action@v1
+        id: finding
+        with:
+          version: ${{ steps.clean.outputs.version }}
+          paths: Sample.cls
+          select: AL401
+          fail-on-findings: 'false'
+          format: sarif
+
+      - name: Verify outputs and SARIF
+        env:
+          VERSION: ${{ steps.clean.outputs.version }}
+          CLEAN_COUNT: ${{ steps.clean.outputs.findings }}
+          CLEAN_EXIT: ${{ steps.clean.outputs.exit-code }}
+          COUNT: ${{ steps.finding.outputs.findings }}
+          EXIT_CODE: ${{ steps.finding.outputs.exit-code }}
+          REPORT: ${{ steps.finding.outputs.report }}
+        run: |
+          test -n "$VERSION"
+          test "$CLEAN_COUNT" = 0
+          test "$CLEAN_EXIT" = 0
+          test "$COUNT" = 1
+          test "$EXIT_CODE" = 1
+          node <<'JS'
+          const fs = require('node:fs');
+          const { runs } = JSON.parse(fs.readFileSync(process.env.REPORT));
+          require('node:assert/strict').deepEqual(runs[0].results.map(r => r.ruleId), ['AL401']);
+          JS
