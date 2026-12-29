@@ -13,16 +13,33 @@ permissions:
 
 jobs:
   smoke:
-    name: Smoke test (${{ matrix.os }})
+    name: Smoke test (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - target: linux-x64-glibc
+            os: ubuntu-latest
+          - target: linux-arm64-glibc
+            os: ubuntu-24.04-arm
+          - target: linux-x64-musl
+            os: ubuntu-latest
+            container: node:24-alpine
+            shell: sh # Alpine has no bash
+          - target: macos-x64
+            os: macos-15-intel
+          - target: macos-arm64
+            os: macos-latest
+          - target: windows-x64
+            os: windows-latest
+          - target: windows-arm64
+            os: windows-11-arm
     defaults:
       run:
-        shell: bash
+        shell: ${{ matrix.shell || 'bash' }}
     steps:
       - name: Create Apex fixtures
         run: |
@@ -65,3 +82,17 @@ jobs:
           const { runs } = JSON.parse(fs.readFileSync(process.env.REPORT));
           require('node:assert/strict').deepEqual(runs[0].results.map(r => r.ruleId), ['AL401']);
           JS
+
+  # The runner refuses JavaScript actions in Alpine containers on ARM64,
+  # so run the published bundle directly with docker instead of `uses:`.
+  smoke-linux-arm64-musl:
+    name: Smoke test (linux-arm64-musl)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v1
+          persist-credentials: false
+      - name: Run the published bundle on Alpine
+        run: docker run --rm -v "$PWD:/action:ro" node:24-alpine node /action/test/smoke.mjs
