@@ -98,5 +98,7 @@ Use the step ID to read outputs such as `${{ steps.lint.outputs.findings }}`.
 
 Use a runner with Node 24 Action support, tar and access to GitHub release assets.
 The downloader selects Linux (glibc or musl), macOS or Windows on x64 or ARM64.
+GitHub runners do not support JavaScript actions in Alpine job containers on ARM64.
+Use a glibc-based container or run directly on the ARM64 runner instead.
 Verified binaries are reused from the runner tool cache when available.
 Reports are buffered in memory with a 128 MiB limit.
