@@ -3,7 +3,7 @@
 [![Crates.io](https://img.shields.io/crates/v/aplint.svg)](https://crates.io/crates/aplint)
 [![GitHub Marketplace](https://img.shields.io/github/v/release/mcarvin8/aplint-action?label=GitHub%20Action)](https://github.com/marketplace/actions/aplint-salesforce-linter)
 
-Run [aplint](https://github.com/mcarvin8/aplint) on Salesforce Apex, Flow metadata and project files.
+Run [aplint](https://github.com/mcarvin8/aplint) on Salesforce Apex, Flow metadata, LWC JavaScript and project files.
 Get annotations on pull requests or generate SARIF for GitHub code scanning.
 The Action downloads a native binary and verifies its SHA-256 checksum.
 No Salesforce CLI, org credentials, Java or npm install step is required.
@@ -28,12 +28,25 @@ jobs:
       - uses: mcarvin8/aplint-action@v1
         with:
           paths: force-app
-          version: '0.10.5'
+          version: '0.12.0'
 ```
 
 By default, aplint discovers your `aplint.toml`, annotates findings and fails on any severity.
 The job summary includes the engine version and counts. Use `fail-on-findings: false`
 for advisory checks. Installation and scan errors still fail the step.
+
+## Check only Lightning Web Components
+
+Use `select: lwc` to run the [48 LWC JavaScript rules](https://github.com/mcarvin8/aplint/blob/v0.12.0/docs/rules.md#lwc-javascript)
+on files directly inside `lwc/<bundle>/`. No ESLint setup is required.
+
+```yaml
+- uses: mcarvin8/aplint-action@v1
+  with:
+    version: '0.12.0'
+    paths: force-app
+    select: lwc
+```
 
 ## Limit a scan to a deployment
 
@@ -68,6 +81,10 @@ Use the upload step even when findings fail the lint step.
   with:
     sarif_file: ${{ steps.lint.outputs.report }}
 ```
+
+The [sandbox workflow](https://github.com/mcarvin8/aplint-sandbox/blob/main/.github/workflows/aplint.yml)
+shows how to display SARIF findings in the job summary and upload the report as an artifact
+without enabling code scanning.
 
 ## Inputs
 
