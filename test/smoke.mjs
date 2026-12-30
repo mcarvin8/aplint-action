@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const version = 'v0.12.0';
 const root = mkdtempSync(join(tmpdir(), 'aplint-action-'));
 const bundle = fileURLToPath(new URL('../dist/index.cjs', import.meta.url));
 const file = (name) => join(root, name);
@@ -20,7 +21,7 @@ function run(inputs = {}, status = 0) {
     GITHUB_OUTPUT: output,
     GITHUB_STEP_SUMMARY: summary,
     GITHUB_WORKSPACE: root,
-    INPUT_VERSION: 'v0.10.5',
+    INPUT_VERSION: version,
     INPUT_CACHE: 'false',
     'INPUT_FAIL-ON-FINDINGS': 'true',
     INPUT_PATHS: 'My File.cls',
@@ -48,11 +49,26 @@ message="Remove debug logging"
   assert.equal(first.value('findings'), '1');
   assert.equal(first.value('warnings'), '1');
   assert.equal(first.value('exit-code'), '1');
-  assert.match(first.summary, /aplint 0.10.5/);
+  assert.ok(first.summary.includes(`aplint ${version.slice(1)}`));
   const report = run({ INPUT_FORMAT: 'sarif', 'INPUT_FAIL-ON-FINDINGS': 'false', INPUT_CACHE: 'true' });
   assert.match(report.log, /Using cached/);
   assert.equal(report.value('exit-code'), '1');
   assert.equal(JSON.parse(readFileSync(report.value('report'))).runs[0].results[0].ruleId, 'NoDebug');
+  mkdirSync(file('force-app/main/default/lwc/panel'), { recursive: true });
+  writeFileSync(file('force-app/main/default/lwc/panel/panel.js'), "new Event('change');");
+  const lwc = run({
+    INPUT_PATHS: 'force-app',
+    INPUT_SELECT: 'lwc',
+    'INPUT_OUTPUT-FILE': 'lwc.sarif',
+    INPUT_FORMAT: 'sarif',
+    'INPUT_FAIL-ON-FINDINGS': 'false',
+  });
+  assert.equal(lwc.value('warnings'), '1');
+  const results = JSON.parse(readFileSync(lwc.value('report'))).runs[0].results;
+  assert.deepEqual(
+    results.map((result) => result.ruleId),
+    ['LW019'],
+  );
   const bad = run({ INPUT_CONFIG: 'missing.toml', 'INPUT_FAIL-ON-FINDINGS': 'false' }, 1);
   assert.equal(bad.value('exit-code'), '2');
   writeFileSync(file('My File.cls'), 'class Example {}');

@@ -1,12 +1,12 @@
 name: aplint Salesforce Linter
-description: Check Salesforce Apex, Flow metadata and project files with the native aplint CLI.
+description: Check Salesforce Apex, Flow metadata, LWC JavaScript and project files with the native aplint CLI.
 author: Matthew Carvin
 branding:
   icon: check-circle
   color: blue
 inputs:
   version:
-    description: Stable aplint release (latest, 0.10.5 or v0.10.5).
+    description: Stable aplint release (latest, 0.12.0 or v0.12.0).
     default: latest
   paths:
     description: Files or directories to scan, one per line.
