@@ -1,12 +1,16 @@
-# aplint for GitHub Actions
+<br />
+<div align="center">  
+  <img src="https://github.com/mcarvin8/aplint-vscode/blob/main/images/icon.png" width="128" alt="SGD logo">
+  <h1 align="center">APLint for GitHub Actions </h1>
+
+  <p align="center">
+    A fast Salesforce linter written in Rust to check your Salesforce code as you run GitHub CI. <br /> <br /> Check Apex, Flows, Aura JavaScript, LWC JavaScript and TypeScript, and project text files. Get annotations on pull requests or generate SARIF for GitHub code scanning.
+    
+  </p>
+</div>
 
 [![Crates.io](https://img.shields.io/crates/v/aplint.svg)](https://crates.io/crates/aplint)
 [![GitHub Marketplace](https://img.shields.io/github/v/release/mcarvin8/aplint-action?label=GitHub%20Action)](https://github.com/marketplace/actions/aplint-salesforce-linter)
-
-Run [aplint](https://github.com/mcarvin8/aplint) on Salesforce Apex, Flow metadata, LWC JavaScript and project files.
-Get annotations on pull requests or generate SARIF for GitHub code scanning.
-The Action downloads a native binary and verifies its SHA-256 checksum.
-No Salesforce CLI, org credentials, Java or npm install step is required.
 
 [Rules](https://mcarvin8.github.io/aplint/rules/) · [Configuration](https://github.com/mcarvin8/aplint/blob/main/docs/configuration.md) · [Benchmarks](https://mcarvin8.github.io/aplint/benchmarks/)
 
