@@ -6,8 +6,9 @@
   <h1 align="center">APLint for GitHub Actions </h1>
 
   <p align="center">
-    A fast Salesforce linter written in Rust to check your Salesforce code as you run GitHub CI. <br /> <br /> Check Apex, Flows, Aura JavaScript, LWC JavaScript and TypeScript, and project text files. Get annotations on pull requests or generate SARIF for GitHub code scanning.
-    
+    Run aplint, a fast Salesforce linter written in Rust, in GitHub Actions.<br /><br />
+    Check Apex, Flows, Aura JavaScript, LWC JavaScript and TypeScript, and project text files.
+    Validate Salesforce metadata references, annotate pull requests or generate SARIF for GitHub code scanning.
   </p>
 </div>
 
@@ -34,7 +35,7 @@ jobs:
       - uses: mcarvin8/aplint-action@v1
         with:
           paths: force-app
-          version: '0.12.0'
+          version: '0.14.0'
 ```
 
 By default, aplint discovers your `aplint.toml`, annotates findings and fails on any severity.
@@ -43,16 +44,50 @@ for advisory checks. Installation and scan errors still fail the step.
 
 ## Check only Lightning Web Components
 
-Use `select: lwc` to run the [48 LWC JavaScript rules](https://github.com/mcarvin8/aplint/blob/v0.12.0/docs/rules.md#lwc-javascript)
+Use `select: lwc` to run the [48 LWC JavaScript and TypeScript rules](https://github.com/mcarvin8/aplint/blob/v0.14.0/docs/rules.md#lwc-javascript-and-typescript)
 on files directly inside `lwc/<bundle>/`. No ESLint setup is required.
 
 ```yaml
 - uses: mcarvin8/aplint-action@v1
   with:
-    version: '0.12.0'
+    version: '0.14.0'
     paths: force-app
     select: lwc
 ```
+
+## Validate Salesforce metadata references
+
+With aplint 0.14.0 or newer, check permission sets, profiles, Flow calls and LWC imports
+against the package directories in `sfdx-project.json`. No Salesforce org connection is required.
+
+The [ten metadata rules](https://mcarvin8.github.io/aplint/rules/#metadata) are opt-in.
+Add the following section to `aplint.toml` if your checkout includes all four inventories.
+Remove any line for a type you keep only partially in source control, since missing local
+definitions can make valid references look broken.
+
+```toml
+[metadata]
+complete-apex-classes = true
+complete-custom-objects = true
+complete-custom-fields = true
+complete-flows = true
+```
+
+Add this step after checkout to run only the enabled metadata checks.
+
+```yaml
+- uses: mcarvin8/aplint-action@v1
+  with:
+    version: '0.14.0'
+    paths: force-app
+    config: aplint.toml
+    select: metadata
+```
+
+To include these checks in the quick start, commit the configuration and keep the default
+rule selection. If you already use an explicit `select` list, add `metadata` to it.
+See [metadata configuration](https://github.com/mcarvin8/aplint/blob/v0.14.0/docs/configuration.md#salesforce-metadata)
+for the rules enabled by each flag.
 
 ## Limit a scan to a deployment
 
