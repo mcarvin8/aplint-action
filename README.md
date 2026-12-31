@@ -7,7 +7,7 @@
 
   <p align="center">
     Run aplint, a fast Salesforce linter written in Rust, in GitHub Actions.<br /><br />
-    Check Apex, Flows, Aura JavaScript, LWC JavaScript and TypeScript, and project text files.
+    Check Apex, Flow, Aura, LWC, and project text files.
     Validate Salesforce metadata references, annotate pull requests or generate SARIF for GitHub code scanning.
   </p>
 </div>
